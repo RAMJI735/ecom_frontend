@@ -131,6 +131,11 @@
         "id": "banners-offers",
         "title": "Banners & Offers",
         "path": "/settings/banners"
+      },
+      {
+        "id": "legal-policies",
+        "title": "Legal & Policies",
+        "path": "/settings/legal"
       }
     ]
   }

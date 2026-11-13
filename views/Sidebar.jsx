@@ -309,6 +309,17 @@ export default function Sidebar({ items = navbarData }) {
             </svg>
           </button>
         </div>
+
+        {/* Legal Links */}
+        <div className="px-4 pb-2 text-[10px] text-base-content/40 flex items-center justify-between">
+          <Link href="/terms" target="_blank" className="hover:text-primary transition hover:underline">
+            Terms & Conditions
+          </Link>
+          <span>•</span>
+          <Link href="/privacy" target="_blank" className="hover:text-primary transition hover:underline">
+            Privacy Policy
+          </Link>
+        </div>
       </aside>
     </div>
   );

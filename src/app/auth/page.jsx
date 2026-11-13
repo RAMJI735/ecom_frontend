@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@context/authContext";
 import toast from "react-hot-toast";
@@ -146,6 +147,18 @@ export default function AuthPage() {
             {isLogin ? "Sign Up" : "Log In"}
           </button>
         </div>
+
+        <p className="text-[11px] text-center text-base-content/60 mt-4 leading-relaxed">
+          By signing in, you agree to our{" "}
+          <Link href="/terms" target="_blank" className="text-primary hover:underline font-medium">
+            Terms & Conditions
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" target="_blank" className="text-primary hover:underline font-medium">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );
