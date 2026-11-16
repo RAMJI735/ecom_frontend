@@ -4,13 +4,26 @@ import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { settingsService } from "../../../../../service/settings/settingsService";
 import { couponService } from "../../../../../service/coupon/couponService";
+import { categoryService } from "../../../../../service/category/categoryService";
 import { uploadService } from "../../../../../service/uploadService";
 import ImageUpload from "@/components/ImageUpload";
+
+const FALLBACK_CATEGORIES = [
+  { id: "wires", name: "Wires & Cables", icon: "🔌" },
+  { id: "switches", name: "Switches & Sockets", icon: "🔘" },
+  { id: "mcb", name: "MCB & Distribution", icon: "🛡️" },
+  { id: "lighting", name: "LED & Fixtures", icon: "💡" },
+  { id: "smart", name: "Smart Home & IOT", icon: "📡" },
+  { id: "tools", name: "Electrician Tools", icon: "🧰" },
+  { id: "solar", name: "Solar & Inverter", icon: "☀️" },
+  { id: "motors", name: "Motors & Pumps", icon: "⚙️" },
+];
 
 export default function BannersAndOffersPage() {
   const [loading, setLoading] = useState(true);
   const [banners, setBanners] = useState([]);
   const [coupons, setCoupons] = useState([]);
+  const [categories, setCategories] = useState([]);
 
   // Banner Modal
   const [bannerModalOpen, setBannerModalOpen] = useState(false);
@@ -45,9 +58,10 @@ export default function BannersAndOffersPage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [settingsResult, couponsResult] = await Promise.allSettled([
+      const [settingsResult, couponsResult, categoriesResult] = await Promise.allSettled([
         settingsService.get(),
         couponService.get(),
+        categoryService.read(),
       ]);
 
       if (settingsResult.status === "fulfilled" && settingsResult.value?.heroBanners) {
@@ -60,6 +74,13 @@ export default function BannersAndOffersPage() {
         setCoupons(couponsResult.value);
       } else if (couponsResult.status === "rejected") {
         console.warn("Failed to load coupons:", couponsResult.reason?.message);
+      }
+
+      if (categoriesResult.status === "fulfilled") {
+        const catData = categoriesResult.value?.data || categoriesResult.value || [];
+        setCategories(Array.isArray(catData) ? catData : []);
+      } else if (categoriesResult.status === "rejected") {
+        console.warn("Failed to load categories:", categoriesResult.reason?.message);
       }
 
       if (settingsResult.status === "rejected" && couponsResult.status === "rejected") {
@@ -78,6 +99,19 @@ export default function BannersAndOffersPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const getCategoryDisplayName = (targetId) => {
+    if (!targetId || targetId === "all") return "All Products";
+    const found = categories.find(
+      (c) => (c._id || c.id) === targetId || (c.categoryName && c.categoryName.toLowerCase() === targetId.toLowerCase())
+    );
+    if (found) return `${found.icon || "📦"} ${found.categoryName || found.name}`;
+    const fallback = FALLBACK_CATEGORIES.find(
+      (f) => f.id === targetId || f.name.toLowerCase() === targetId.toLowerCase()
+    );
+    if (fallback) return `${fallback.icon} ${fallback.name}`;
+    return targetId;
   };
 
   useEffect(() => {
@@ -322,7 +356,7 @@ export default function BannersAndOffersPage() {
                       )}
                       {b.targetCategory && (
                         <span className="badge badge-outline badge-sm font-medium">
-                          📁 Target: {b.targetCategory}
+                          📁 Target: {getCategoryDisplayName(b.targetCategory)}
                         </span>
                       )}
                     </div>
@@ -564,13 +598,18 @@ export default function BannersAndOffersPage() {
                   <label className="label">
                     <span className="label-text font-semibold">Target Category</span>
                   </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. wires or all"
-                    className="input input-bordered w-full"
-                    value={bannerForm.targetCategory}
+                  <select
+                    className="select select-bordered w-full"
+                    value={bannerForm.targetCategory || "all"}
                     onChange={(e) => setBannerForm({ ...bannerForm, targetCategory: e.target.value })}
-                  />
+                  >
+                    <option value="all">⚡ All Products / Catalog</option>
+                    {(categories.length > 0 ? categories : FALLBACK_CATEGORIES).map((cat) => (
+                      <option key={cat._id || cat.id} value={cat._id || cat.id}>
+                        {cat.icon || "📦"} {cat.categoryName || cat.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
