@@ -2,21 +2,20 @@ import { NextResponse } from "next/server";
 
 export function proxy(request) {
   const { pathname } = request.nextUrl;
-  const token = request.cookies.get("token")?.value;
-  const hasToken = Boolean(token && token !== "undefined" && token !== "null");
-
   const isAuthRoute = pathname.startsWith("/auth");
+  const shouldClearSession =
+    request.nextUrl.searchParams.get("expired") === "1" ||
+    request.nextUrl.searchParams.get("logout") === "1";
 
-  // If user is already logged in and tries to access /auth, redirect to home
-  if (hasToken && isAuthRoute) {
-    return NextResponse.redirect(new URL("/", request.url));
+  // Clear any server/HttpOnly token cookie when redirected to /auth after 401 or logout
+  if (isAuthRoute && shouldClearSession) {
+    const response = NextResponse.next();
+    response.cookies.set("token", "", { path: "/", maxAge: 0 });
+    response.cookies.set("refreshToken", "", { path: "/", maxAge: 0 });
+    return response;
   }
 
-  // If user is not logged in and tries to access protected pages, redirect to /auth
-  if (!hasToken && !isAuthRoute) {
-    return NextResponse.redirect(new URL("/auth", request.url));
-  }
-
+  // Auth verification and redirects are handled after /api/me responds on the client
   return NextResponse.next();
 }
 

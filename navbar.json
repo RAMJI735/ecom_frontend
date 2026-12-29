@@ -138,5 +138,11 @@
         "path": "/settings/legal"
       }
     ]
+  },
+  {
+    "id": "ServiceArea",
+    "title": "Service Area",
+    "path": "/MapCoordinate",
+    "icon": "users"
   }
 ]

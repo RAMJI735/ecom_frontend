@@ -2,6 +2,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "../../context/authContext";
 import { Toaster } from "react-hot-toast";
+import "leaflet/dist/leaflet.css";
+import "leaflet-draw/dist/leaflet.draw.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
